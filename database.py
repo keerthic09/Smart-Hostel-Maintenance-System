@@ -32,11 +32,25 @@ class Complaint(db.Model):
         db.ForeignKey("users.id")
     )
 
-    category = db.Column(db.String(50), nullable=False)
+    # Room Number
+    room_no = db.Column(
+        db.String(20),
+        nullable=False
+    )
 
-    description = db.Column(db.Text, nullable=False)
+    category = db.Column(
+        db.String(50),
+        nullable=False
+    )
 
-    image_url = db.Column(db.String(255))
+    description = db.Column(
+        db.Text,
+        nullable=False
+    )
+
+    image_url = db.Column(
+        db.String(255)
+    )
 
     status = db.Column(
         db.String(30),

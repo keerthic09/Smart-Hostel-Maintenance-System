@@ -169,10 +169,10 @@ def raise_complaint():
 
     if request.method == "POST":
 
+        room_no = request.form["room_no"]
         category = request.form["category"]
         description = request.form["description"]
         image = request.files["image"]
-
         image_name = ""
 
         if image and image.filename != "":
@@ -208,16 +208,12 @@ def raise_complaint():
             )
 
         complaint = Complaint(
-
-            student_id=session["user_id"],
-
-            category=category,
-
-            description=description,
-
-            image_url=image_name
-
-        )
+    student_id=session["user_id"],
+    room_no=room_no,
+    category=category,
+    description=description,
+    image_url=image_name
+)
 
         db.session.add(complaint)
 
