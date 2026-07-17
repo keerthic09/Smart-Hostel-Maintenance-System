@@ -172,11 +172,15 @@ def raise_complaint():
         room_no = request.form["room_no"]
         category = request.form["category"]
         description = request.form["description"]
-        image = request.files["image"]
-        image_name = ""
 
+        image = request.files.get("image")
+
+        image_name = None
+
+        # Upload image to AWS S3
         if image and image.filename != "":
-            image_name = image.filename
+
+            image_name = secure_filename(image.filename)
 
             s3.upload_fileobj(
                 image,
@@ -184,41 +188,23 @@ def raise_complaint():
                 image_name
             )
 
-        image = request.files.get("image")
-
-        image_name = None
-
-        if image and image.filename != "":
-
-            image_name = secure_filename(image.filename)
-
-            upload_folder = os.path.join(
-                app.root_path,
-                "static",
-                "uploads"
-            )
-
-            os.makedirs(upload_folder, exist_ok=True)
-
-            image.save(
-                os.path.join(
-                    upload_folder,
-                    image_name
-                )
-            )
-
+        # Save complaint details in database
         complaint = Complaint(
-    student_id=session["user_id"],
-    room_no=room_no,
-    category=category,
-    description=description,
-    image_url=image_name
-)
+            student_id=session["user_id"],
+            room_no=room_no,
+            category=category,
+            description=description,
+            image_url=image_name
+        )
 
         db.session.add(complaint)
-
         db.session.commit()
-        flash("Complaint submitted successfully!", "success")
+
+        flash(
+            "Complaint submitted successfully!",
+            "success"
+        )
+
         return redirect("/my-complaints")
 
     return render_template(
