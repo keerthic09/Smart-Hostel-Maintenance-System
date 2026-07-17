@@ -171,6 +171,18 @@ def raise_complaint():
 
         category = request.form["category"]
         description = request.form["description"]
+        image = request.files["image"]
+
+        image_name = ""
+
+        if image and image.filename != "":
+            image_name = image.filename
+
+            s3.upload_fileobj(
+                image,
+                BUCKET_NAME,
+                image_name
+            )
 
         image = request.files.get("image")
 
@@ -400,4 +412,4 @@ def logout():
 # ==========================
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)
